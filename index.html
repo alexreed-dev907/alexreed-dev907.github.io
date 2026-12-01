@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Gaming UX &amp; Browser Performance Notes | Alex Reed</title>
+  <meta name="description" content="Independent field notes on HTML5 mobile game rendering, frame pacing, Core Web Vitals budgets, and touch input latency in modern mobile browsers.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://alexreed-dev907.github.io/">
+  <meta name="author" content="Alex Reed">
+  <style>
+    :root {
+      --bg-paper: #f7f8fa;
+      --bg-card: #ffffff;
+      --ink-main: #1b2430;
+      --ink-muted: #526072;
+      --accent-navy: #1d3557;
+      --accent-teal: #2a6f7f;
+      --border-soft: #dce2ea;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-paper);
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.68;
+      font-size: 16px;
+    }
+    header.site-bar {
+      background: var(--bg-card);
+      border-bottom: 2px solid var(--accent-navy);
+      padding: 1rem 1.25rem;
+    }
+    .bar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-navy);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+    nav.top-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-left: 1.25rem;
+    }
+    nav.top-links a:hover { color: var(--accent-navy); text-decoration: underline; }
+    main.notebook {
+      max-width: 820px;
+      margin: 2.25rem auto;
+      padding: 0 1.25rem;
+    }
+    article.entry {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 2rem;
+    }
+    .meta-strip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      color: var(--accent-teal);
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      margin: 0 0 1rem;
+      font-size: 1.95rem;
+      line-height: 1.25;
+      color: var(--accent-navy);
+    }
+    h2 {
+      margin: 2rem 0 0.75rem;
+      font-size: 1.32rem;
+      color: var(--accent-navy);
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 0.35rem;
+    }
+    h3 {
+      margin: 1.4rem 0 0.5rem;
+      font-size: 1.05rem;
+      color: var(--ink-main);
+    }
+    p { margin: 0 0 1rem; }
+    .lead-summary {
+      background: #eef4f7;
+      border-left: 4px solid var(--accent-teal);
+      padding: 1rem 1.2rem;
+      margin: 1.25rem 0 1.5rem;
+      font-size: 0.97rem;
+    }
+    table.metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    table.metrics-table th,
+    table.metrics-table td {
+      border: 1px solid var(--border-soft);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.metrics-table th {
+      background: #f0f4f8;
+      color: var(--accent-navy);
+      font-weight: 600;
+    }
+    dl.glossary {
+      margin: 1rem 0;
+    }
+    dl.glossary dt {
+      font-weight: 700;
+      color: var(--accent-navy);
+      margin-top: 0.85rem;
+    }
+    dl.glossary dd {
+      margin: 0.25rem 0 0 1rem;
+      color: var(--ink-muted);
+    }
+    .author-box {
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px dashed var(--border-soft);
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+    footer.page-foot {
+      max-width: 820px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1.25rem;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    a { color: var(--accent-teal); }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Why Mobile Browser Frame Pacing Matters More Than Raw Peak FPS in HTML5 Games",
+    "description": "Independent technical analysis of mobile browser rendering pipelines, WebGL asset budgets, touch input latency, and Core Web Vitals for browser-based interactive entertainment.",
+    "inLanguage": "en-AU",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "author": {
+      "@type": "Person",
+      "name": "Alex Reed",
+      "jobTitle": "Independent Digital Entertainment & Mobile UX Analyst",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Sydney, Australia"
+      }
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-bar">
+    <div class="bar-inner">
+      <a class="brand-title" href="#top">[MOBILE_UX_FIELDNOTES]</a>
+      <nav class="top-links" aria-label="Primary navigation">
+        <a href="#budgets">Performance Budgets</a>
+        <a href="#touch-latency">Touch Latency</a>
+        <a href="#glossary">Glossary</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="notebook" id="top">
+    <article class="entry">
+      <div class="meta-strip">FIELD NOTE #01 | SYDNEY, AU | 2026-12-01 | HTML5 &amp; MOBILE UX</div>
+      <h1>Why Mobile Browser Frame Pacing Matters More Than Raw Peak FPS in HTML5 Games</h1>
+
+      <div class="lead-summary">
+        <strong>Key takeaway:</strong> On mid-range smartphones over Australian 4G and 5G networks, perceived smoothness in browser-based interactive titles depends far more on consistent frame pacing, compact initial asset payloads, and responsive touch feedback than on hitting peak desktop frame rates.
+      </div>
+
+      <p>Browser-based interactive entertainment has evolved rapidly alongside WebGL, WebAudio, and modern JavaScript engines. Yet evaluating real-world usability on mobile devices reveals a recurring gap: experiences that look effortless on a desktop workstation often feel sluggish on a two-year-old handset when textures, audio sprites, and UI overlays compete for the main thread.</p>
+
+      <h2 id="budgets">1. Practical Performance Budgets for Mobile Web Play</h2>
+      <p>Public web performance standards such as Google's <a href="https://web.dev/vitals/" rel="noopener noreferrer">Core Web Vitals</a> establish clear responsiveness targets for general web pages: Largest Contentful Paint (LCP) at or under 2.5 seconds, Interaction to Next Paint (INP) at or under 200 milliseconds, and Cumulative Layout Shift (CLS) at or under 0.1. Interactive canvas applications have an even tighter perceptual loop once a session begins.</p>
+
+      <table class="metrics-table">
+        <thead>
+          <tr>
+            <th>UX Dimension</th>
+            <th>Reference Benchmark</th>
+            <th>Common Mobile Bottleneck</th>
+            <th>Engineering Mitigation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Initial shell load (LCP)</td>
+            <td>Under 2.5 s (Web Vitals)</td>
+            <td>Monolithic sprite sheets blocking first paint</td>
+            <td>Progressive loading with lightweight lobby shell</td>
+          </tr>
+          <tr>
+            <td>Input responsiveness (INP)</td>
+            <td>Under 200 ms (Web Vitals)</td>
+            <td>Long synchronous JSON parsing on main thread</td>
+            <td>Chunked state updates and Web Workers</td>
+          </tr>
+          <tr>
+            <td>Visual stability (CLS)</td>
+            <td>0.1 or lower (Web Vitals)</td>
+            <td>Dynamic banners pushing touch controls mid-tap</td>
+            <td>Reserved aspect-ratio containers for HUD bars</td>
+          </tr>
+          <tr>
+            <td>Frame pacing (60 Hz screen)</td>
+            <td>Steady 16.6 ms cadence</td>
+            <td>Garbage collection spikes during animations</td>
+            <td>Object pooling and compressed GPU textures</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="touch-latency">2. Touch Targets, Thumb Zones, and Portrait Ergonomics</h2>
+      <p>Most casual mobile browser sessions happen one-handed in portrait orientation. When interfaces shrink desktop layouts onto a 390-pixel viewport without redesigning control geometry, mis-taps increase immediately. Guidelines from the <a href="https://www.w3.org/WAI/" rel="noopener noreferrer">W3C Web Accessibility Initiative</a> and mobile platform ergonomics consistently point toward generous tap targets, clear spacing between primary and secondary actions, and immediate visual state changes on touch start rather than waiting for a round-trip network response.</p>
+
+      <h3>Three UX checks worth running on every mobile build</h3>
+      <ul>
+        <li><strong>Cold-cache test on throttled 4G:</strong> Verify that users see meaningful navigation and controls before high-resolution visual assets finish streaming.</li>
+        <li><strong>Thermal behaviour after ten minutes:</strong> Watch whether high-frequency canvas redraws trigger CPU throttling on mid-tier Android devices.</li>
+        <li><strong>Orientation recovery:</strong> Confirm that rotating between portrait and landscape preserves scroll position, audio mute state, and control legibility.</li>
+      </ul>
+
+      <h2 id="glossary">3. Compact Technical Glossary</h2>
+      <dl class="glossary">
+        <dt>Frame Pacing</dt>
+        <dd>The consistency of time intervals between consecutive rendered frames. Stable 30 FPS often feels smoother than erratic bursts fluctuating between 25 and 60 FPS.</dd>
+        <dt>Main-Thread Contention</dt>
+        <dd>Competition between JavaScript execution, layout calculation, and input handling on the browser's primary thread, documented extensively in <a href="https://developer.mozilla.org/" rel="noopener noreferrer">MDN Web Docs</a>.</dd>
+        <dt>Asset Streaming</dt>
+        <dd>Loading core interface elements first while deferring secondary animations and sound banks until needed by the active view.</dd>
+      </dl>
+
+      <section class="author-box" id="about">
+        <h2>About These Field Notes</h2>
+        <p><strong>Alex Reed</strong> is an independent digital entertainment and mobile UX analyst based in Sydney, Australia. This notebook documents practical observations on mobile web performance, browser ergonomics, and lightweight front-end engineering for interactive applications. All articles reflect independent technical analysis with no sponsored placements.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="page-foot">
+    <span>Published by Alex Reed (Sydney, AU)</span>
+    <span>Editorial Policy: Independent UX &amp; Web Performance Analysis</span>
+  </footer>
+</body>
+</html>
