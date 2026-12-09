@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progressive Asset Streaming and Cold-Start Budgets on Australian Mobile Browsers | Alex Reed</title>
+  <meta name="description" content="Field notes on splitting initial HTML5 payloads, prioritising critical interactive assets, and keeping LCP fast on Australian 4G and 5G networks.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Alex Reed">
+  <link rel="canonical" href="https://alexreed-dev907.github.io/notes/mobile-asset-streaming-budgets.html">
+  <style>
+    :root { --bg-paper: #f7f8fa; --bg-card: #ffffff; --ink-main: #1b2430; --ink-muted: #526072; --accent-navy: #1d3557; --accent-teal: #2a6f7f; --border-soft: #dce2ea; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg-paper); color: var(--ink-main); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.68; font-size: 16px; }
+    header.site-bar { background: var(--bg-card); border-bottom: 2px solid var(--accent-navy); padding: 1rem 1.25rem; }
+    .bar-inner { max-width: 820px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+    .brand-title { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; font-weight: 700; color: var(--accent-navy); text-decoration: none; }
+    .back-link { color: var(--accent-teal); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    main.notebook { max-width: 820px; margin: 2.25rem auto; padding: 0 1.25rem; }
+    article.entry { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 6px; padding: 2rem; }
+    .meta-strip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; color: var(--accent-teal); margin-bottom: 0.75rem; }
+    h1 { margin: 0 0 1rem; font-size: 1.9rem; line-height: 1.25; color: var(--accent-navy); }
+    h2 { margin: 1.9rem 0 0.75rem; font-size: 1.3rem; color: var(--accent-navy); border-bottom: 1px solid var(--border-soft); padding-bottom: 0.35rem; }
+    p { margin: 0 0 1rem; }
+    .lead-summary { background: #eef4f7; border-left: 4px solid var(--accent-teal); padding: 1rem 1.2rem; margin: 1.25rem 0 1.5rem; font-size: 0.96rem; }
+    table.budget-table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.92rem; }
+    table.budget-table th, table.budget-table td { border: 1px solid var(--border-soft); padding: 0.65rem 0.75rem; text-align: left; vertical-align: top; }
+    table.budget-table th { background: #f0f4f8; color: var(--accent-navy); }
+    .author-box { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px dashed var(--border-soft); font-size: 0.92rem; color: var(--ink-muted); }
+    footer.page-foot { max-width: 820px; margin: 1.5rem auto 2.5rem; padding: 0 1.25rem; font-size: 0.85rem; color: var(--ink-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+    a { color: var(--accent-teal); }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Progressive Asset Streaming and Cold-Start Budgets on Australian Mobile Browsers",
+    "description": "Field notes on splitting initial HTML5 payloads, prioritising critical interactive assets, and keeping LCP fast on Australian 4G and 5G networks.",
+    "inLanguage": "en-AU",
+    "datePublished": "2026-12-08",
+    "dateModified": "2026-12-08",
+    "author": {
+      "@type": "Person",
+      "name": "Alex Reed",
+      "jobTitle": "Independent Digital Entertainment & Mobile UX Analyst",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Sydney, Australia"
+      }
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-bar">
+    <div class="bar-inner">
+      <a class="brand-title" href="/">[MOBILE_UX_FIELDNOTES]</a>
+      <a class="back-link" href="/">Return to Field Notes Home</a>
+    </div>
+  </header>
+  <main class="notebook">
+    <article class="entry">
+      <div class="meta-strip">FIELD NOTE #02 | SYDNEY, AU | 2026-12-08 | ASSET STREAMING &amp; LCP</div>
+      <h1>Progressive Asset Streaming and Cold-Start Budgets on Australian Mobile Browsers</h1>
+      <div class="lead-summary">
+        <strong>Summary:</strong> Splitting an interactive HTML5 application into a lean bootstrap shell and deferred media packs keeps first-visit paint under 2.5 seconds on everyday Australian cellular links without stripping visual fidelity from active views.
+      </div>
+      <p>First-time visitors opening a rich browser application on a commuter train rarely wait through a five-megabyte progress bar. When a site bundles fonts, audio banks, secondary icons, and heavy JavaScript modules into one startup payload, mobile browsers spend critical seconds downloading and parsing files that are not yet visible on screen.</p>
+      <h2>1. Separating Bootstrap Chrome From Interactive Media</h2>
+      <p>The <a href="https://web.dev/articles/lcp" rel="noopener noreferrer">web.dev Largest Contentful Paint (LCP) guide</a> sets 2.5 seconds as the practical threshold for a responsive initial render. Meeting that budget on mid-range handsets starts with defining two distinct loading tiers: the minimal document shell needed to paint layout structure and navigation, and secondary media fetched asynchronously once the primary screen is interactive.</p>
+      <table class="budget-table">
+        <thead>
+          <tr>
+            <th>Loading Stage</th>
+            <th>Included Assets</th>
+            <th>Delivery Strategy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Stage 1: Shell</td>
+            <td>Semantic HTML, critical CSS, core navigation state</td>
+            <td>Inline small styles, serve Brotli-compressed bundles</td>
+          </tr>
+          <tr>
+            <td>Stage 2: Primary View</td>
+            <td>Above-the-fold artwork, active controls, essential script chunk</td>
+            <td>Use fetchpriority="high" on the hero image or canvas bootstrap</td>
+          </tr>
+          <tr>
+            <td>Stage 3: Deferred Packs</td>
+            <td>Audio cues, secondary views, optional visual effects</td>
+            <td>Load on idle or directly on user interaction intent</td>
+          </tr>
+        </tbody>
+      </table>
+      <h2>2. Avoiding Decode Spikes After Network Arrival</h2>
+      <p>Downloading compressed assets quickly solves only half the startup bottleneck. As documented in the <a href="https://developer.mozilla.org/en-US/docs/Web/Performance" rel="noopener noreferrer">MDN Web Performance reference</a>, synchronous image decoding and large JavaScript evaluation blocks can still lock the main thread immediately after bytes reach the device. Serving modern compressed formats such as AVIF or WebP alongside explicit width and height attributes keeps layout stable while decoding stays lightweight.</p>
+      <ul>
+        <li><strong>Defer non-critical audio decoding:</strong> Decode sound clips only after a user gesture unlocks the audio context, avoiding wasted CPU work during initial load.</li>
+        <li><strong>Audit third-party scripts:</strong> Analytics or support widgets that run synchronously at startup frequently consume more main-thread time than the application shell itself.</li>
+        <li><strong>Test cold caches routinely:</strong> Clear service workers and throttle network bandwidth in DevTools to measure what a genuine first-time visitor experiences.</li>
+      </ul>
+      <h2>3. Practical Verification Checklist</h2>
+      <p>Before releasing a new front-end bundle, inspect the network waterfall to verify that the LCP element is discovered directly in the initial HTML rather than hidden behind a client-side JSON request. Pair that check with long-task tracing so asset arrival never stalls tap handling during the first three seconds of a mobile session.</p>
+      <section class="author-box">
+        <p><strong>Alex Reed</strong> is an independent mobile UX and web performance analyst based in Sydney, Australia. Read earlier browser performance notes on the <a href="/">Field Notes home page</a>.</p>
+      </section>
+    </article>
+  </main>
+  <footer class="page-foot">
+    <span>Published by Alex Reed (Sydney, AU)</span>
+    <span><a href="/">Back to Index</a> | 2026-12-08</span>
+  </footer>
+</body>
+</html>
