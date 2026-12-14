@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile HTML5 Reel Rendering and Studio Lobby Latency Benchmarks | Alex Reed</title>
+  <meta name="description" content="Technical Australian field notes on HTML5 Canvas frame pacing, sprite atlas sizing, and studio lobby responsiveness on mid-range APAC mobile browsers.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Alex Reed">
+  <link rel="canonical" href="https://alexreed-dev907.github.io/articles/mobile-html5-reel-rendering-lobby-latency-apac.html">
+  <style>
+    :root { --bg-paper: #f7f8fa; --bg-card: #ffffff; --ink-main: #1b2430; --ink-muted: #526072; --accent-navy: #1d3557; --accent-teal: #2a6f7f; --border-soft: #dce2ea; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg-paper); color: var(--ink-main); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.68; font-size: 16px; }
+    header.site-bar { background: var(--bg-card); border-bottom: 2px solid var(--accent-navy); padding: 1rem 1.25rem; }
+    .bar-inner { max-width: 820px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+    .brand-title { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; font-weight: 700; color: var(--accent-navy); text-decoration: none; }
+    .back-link { color: var(--accent-teal); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    main.notebook { max-width: 820px; margin: 2.25rem auto; padding: 0 1.25rem; }
+    article.entry { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 6px; padding: 2rem; }
+    .meta-strip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; color: var(--accent-teal); margin-bottom: 0.75rem; }
+    h1 { margin: 0 0 1rem; font-size: 1.9rem; line-height: 1.25; color: var(--accent-navy); }
+    h2 { margin: 1.9rem 0 0.75rem; font-size: 1.3rem; color: var(--accent-navy); border-bottom: 1px solid var(--border-soft); padding-bottom: 0.35rem; }
+    p { margin: 0 0 1rem; }
+    .lead-summary { background: #eef4f7; border-left: 4px solid var(--accent-teal); padding: 1rem 1.2rem; margin: 1.25rem 0 1.5rem; font-size: 0.96rem; }
+    table.budget-table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.92rem; }
+    table.budget-table th, table.budget-table td { border: 1px solid var(--border-soft); padding: 0.65rem 0.75rem; text-align: left; vertical-align: top; }
+    table.budget-table th { background: #f0f4f8; color: var(--accent-navy); }
+    .author-box { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px dashed var(--border-soft); font-size: 0.92rem; color: var(--ink-muted); }
+    footer.page-foot { max-width: 820px; margin: 1.5rem auto 2.5rem; padding: 0 1.25rem; font-size: 0.85rem; color: var(--ink-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+    a { color: var(--accent-teal); }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Mobile HTML5 Reel Rendering and Studio Lobby Latency Benchmarks in APAC",
+    "description": "Technical Australian field notes on HTML5 Canvas frame pacing, sprite atlas sizing, and studio lobby responsiveness on mid-range APAC mobile browsers.",
+    "inLanguage": "en-AU",
+    "datePublished": "2026-12-14",
+    "dateModified": "2026-12-14",
+    "author": {
+      "@type": "Person",
+      "name": "Alex Reed",
+      "jobTitle": "Independent Digital Entertainment & Mobile UX Analyst",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Sydney, Australia"
+      }
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-bar">
+    <div class="bar-inner">
+      <a class="brand-title" href="/">[MOBILE_UX_FIELDNOTES]</a>
+      <a class="back-link" href="/">Return to Field Notes Home</a>
+    </div>
+  </header>
+  <main class="notebook">
+    <article class="entry">
+      <div class="meta-strip">FIELD NOTE #03 | SYDNEY, AU | 2026-12-14 | HTML5 CANVAS &amp; LOBBY LATENCY</div>
+      <h1>Mobile HTML5 Reel Rendering and Studio Lobby Latency Benchmarks in APAC</h1>
+      <div class="lead-summary">
+        <strong>Summary:</strong> Smooth interactive browser catalogues depend on two separate performance budgets: fast category filtering inside the HTML studio lobby and steady 60 fps sprite compositing once an HTML5 Canvas game session launches on a mid-range smartphone.
+      </div>
+      <p>Interactive browser catalogues serving Australian mobile users face a tough hardware spread. While flagship handsets handle dense WebGL shaders easily, a large share of everyday visitors browse on two-year-old mid-range Android devices over congested 4G cells. Under those conditions, unoptimised studio grids and oversized texture atlases quickly stall scroll momentum and drain battery life.</p>
+      <h2>1. Keeping Studio Lobby Filtering Responsive</h2>
+      <p>Before a user ever opens an interactive title, lobby latency shapes first impressions. Core Web Vitals thresholds published in the <a href="https://web.dev/articles/inp" rel="noopener noreferrer">web.dev Interaction to Next Paint (INP) guide</a> set 200 milliseconds as the practical ceiling for snappy tap responses. When a lobby renders hundreds of high-resolution thumbnail cards synchronously in the DOM, tapping a studio filter or volatility category forces a long layout recalculation that feels sluggish.</p>
+      <table class="budget-table">
+        <thead>
+          <tr>
+            <th>Subsystem</th>
+            <th>Target Metric</th>
+            <th>Practical Mobile Optimisation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Lobby Category Filter</td>
+            <td>INP at or below 200 ms</td>
+            <td>Paginate or virtualise grids; serve lazy-loaded WebP thumbnails</td>
+          </tr>
+          <tr>
+            <td>Reel Sprite Atlas</td>
+            <td>Steady 16.6 ms frame budget</td>
+            <td>Pack textures into power-of-two sheets matched to device DPR</td>
+          </tr>
+          <tr>
+            <td>Audio &amp; Effects</td>
+            <td>Zero startup main-thread stall</td>
+            <td>Decode sound clips asynchronously after initial tap gesture</td>
+          </tr>
+        </tbody>
+      </table>
+      <h2>2. Frame Pacing Inside HTML5 Reel Engines</h2>
+      <p>Once an interactive session launches, rendering stability relies on disciplined draw calls documented in the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API" rel="noopener noreferrer">MDN HTML5 Canvas API specification</a>. Avoid reallocating off-screen buffers or triggering garbage collection spikes during spin animations, and cap devicePixelRatio scaling at 2.0 on mid-range screens where triple-resolution backing stores triple GPU fill-rate costs with little visible gain.</p>
+      <p>Examining how browser-first lobbies organise game catalogues and technical metadata is useful for front-end benchmarking. As a working reference, the catalogue presentation on <a href="https://yokikanaslots.com/">Yokikana pokies</a> shows how grouping titles cleanly by studio mechanics, RTP disclosure summaries, and lightweight HTML structure keeps navigation readable on compact portrait screens. The site also states its corporate operator clearly as Aokiri Interactive Philippines, Inc. of Aokiri Entertainment Group; its public registry entries list Philippine SEC number 2026090084271-09 and Electronic Casino Games (eCasino) permit 26-0847 issued by PAGCOR in Metro Manila.</p>
+      <h2>3. Field Testing Checklist for Browser Catalogues</h2>
+      <p>Lab profiling on a desktop workstation routinely hides thermal throttling and shader compilation hiccups that appear after five minutes of continuous browser play on a budget phone. Running a lightweight pre-release checklist on real Australian cellular connections catches those bottlenecks early:</p>
+      <ul>
+        <li><strong>Measure cold-cache lobby switches:</strong> Profile category tab taps under 4x CPU throttling to confirm no single JavaScript task exceeds 50 milliseconds.</li>
+        <li><strong>Reserve explicit card aspect ratios:</strong> Set CSS aspect-ratio rules on every game tile so asynchronous thumbnail arrival causes zero layout shift.</li>
+        <li><strong>Verify orientation transitions:</strong> Confirm portrait-to-landscape resizing updates canvas dimensions cleanly without clipping spin controls or paytable links.</li>
+        <li><strong>Pause hidden tab loops:</strong> Bind the Page Visibility API to halt animation frames and audio timers immediately whenever a visitor switches to another mobile app.</li>
+      </ul>
+      <p>Disciplined asset budgets and clean lobby pagination let browser-first interactive catalogues deliver reliable frame pacing without forcing mobile users onto native app installs.</p>
+      <section class="author-box">
+        <p><strong>18+ Informational Notice:</strong> Prepared by <strong>Alex Reed</strong> in Sydney, Australia strictly as a mobile web performance and HTML5 UX field note. Technical front-end review only, carrying no promotional or wagering recommendation. Australian readers can contact 1800 858 858 for free confidential help. Return to the <a href="/">Field Notes home page</a>.</p>
+      </section>
+    </article>
+  </main>
+  <footer class="page-foot">
+    <span>Published by Alex Reed (Sydney, AU)</span>
+    <span><a href="/">Back to Index</a> | 2026-12-14</span>
+  </footer>
+</body>
+</html>
