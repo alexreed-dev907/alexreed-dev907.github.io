@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Core Web Vitals INP Diagnostics on Mid-Range Mobile Devices in APAC | Alex Reed</title>
+  <meta name="description" content="Practical Australian field workflow for profiling Interaction to Next Paint (INP) latency across mid-range Android phones and congested APAC mobile networks.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Alex Reed">
+  <link rel="canonical" href="https://alexreed-dev907.github.io/notes/core-web-vitals-inp-diagnostics-mobile-apac.html">
+  <style>
+    :root { --bg-paper: #f7f8fa; --bg-card: #ffffff; --ink-main: #1b2430; --ink-muted: #526072; --accent-navy: #1d3557; --accent-teal: #2a6f7f; --border-soft: #dce2ea; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg-paper); color: var(--ink-main); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.68; font-size: 16px; }
+    header.site-bar { background: var(--bg-card); border-bottom: 2px solid var(--accent-navy); padding: 1rem 1.25rem; }
+    .bar-inner { max-width: 820px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+    .brand-title { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; font-weight: 700; color: var(--accent-navy); text-decoration: none; }
+    .back-link { color: var(--accent-teal); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    main.notebook { max-width: 820px; margin: 2.25rem auto; padding: 0 1.25rem; }
+    article.entry { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 6px; padding: 2rem; }
+    .meta-strip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; color: var(--accent-teal); margin-bottom: 0.75rem; }
+    h1 { margin: 0 0 1rem; font-size: 1.9rem; line-height: 1.25; color: var(--accent-navy); }
+    h2 { margin: 1.9rem 0 0.75rem; font-size: 1.3rem; color: var(--accent-navy); border-bottom: 1px solid var(--border-soft); padding-bottom: 0.35rem; }
+    p { margin: 0 0 1rem; }
+    .lead-summary { background: #eef4f7; border-left: 4px solid var(--accent-teal); padding: 1rem 1.2rem; margin: 1.25rem 0 1.5rem; font-size: 0.96rem; }
+    table.budget-table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.92rem; }
+    table.budget-table th, table.budget-table td { border: 1px solid var(--border-soft); padding: 0.65rem 0.75rem; text-align: left; vertical-align: top; }
+    table.budget-table th { background: #f0f4f8; color: var(--accent-navy); }
+    .author-box { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px dashed var(--border-soft); font-size: 0.92rem; color: var(--ink-muted); }
+    footer.page-foot { max-width: 820px; margin: 1.5rem auto 2.5rem; padding: 0 1.25rem; font-size: 0.85rem; color: var(--ink-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+    a { color: var(--accent-teal); }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Core Web Vitals INP Diagnostics on Mid-Range Mobile Devices in APAC",
+    "description": "Practical Australian field workflow for profiling Interaction to Next Paint (INP) latency across mid-range Android phones and congested APAC mobile networks.",
+    "inLanguage": "en-AU",
+    "datePublished": "2026-12-25",
+    "dateModified": "2026-12-25",
+    "author": {
+      "@type": "Person",
+      "name": "Alex Reed",
+      "jobTitle": "Independent Digital Product & Mobile UX Analyst",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Sydney, Australia"
+      }
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-bar">
+    <div class="bar-inner">
+      <a class="brand-title" href="/">[MOBILE_UX_FIELDNOTES]</a>
+      <a class="back-link" href="/">Return to Field Notes Home</a>
+    </div>
+  </header>
+  <main class="notebook">
+    <article class="entry">
+      <div class="meta-strip">TECHNICAL NOTE #05 | SYDNEY, AU | 2026-12-25 | CORE WEB VITALS &amp; INP</div>
+      <h1>Core Web Vitals INP Diagnostics on Mid-Range Mobile Devices in APAC</h1>
+      <div class="lead-summary">
+        <strong>Diagnostic Benchmark:</strong> Keeping 75th-percentile Interaction to Next Paint (INP) at or below 200 milliseconds on mid-range Android handsets requires splitting every interaction into three measurable segments: input delay, event callback processing, and presentation delay.
+      </div>
+      <p>Engineering teams testing exclusively on flagship laptops in Sydney or Singapore routinely miss severe responsiveness regressions. Across Australia, New Zealand, and Southeast Asia, a large share of daily web traffic arrives on two-to-four-year-old mid-tier Android phones with modest single-core CPU budgets and aggressive thermal throttling. On those handsets, a filter toggle or drawer tap that completes in 45 milliseconds on desktop frequently stalls beyond 350 milliseconds in field data.</p>
+      <h2>1. Breaking Down the Three Components of INP Latency</h2>
+      <p>As detailed in the <a href="https://web.dev/articles/inp" rel="noopener noreferrer">web.dev Interaction to Next Paint guide</a>, INP evaluates click, tap, and keyboard interactions across the entire lifespan of a page visit, reporting a good score at 200 milliseconds or less, needs improvement up to 500 milliseconds, and poor above 500 milliseconds. Fixing a slow interaction starts by identifying which of the three phases actually consumed the budget, rather than guessing blindly at bundle size.</p>
+      <table class="budget-table">
+        <thead>
+          <tr>
+            <th>INP Phase</th>
+            <th>Root Cause on Mid-Range Mobile</th>
+            <th>Primary Engineering Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Input Delay</strong></td>
+            <td>Main thread blocked by hydration, analytics queues, or long script evaluation during tap</td>
+            <td>Defer non-essential scripts and break startup tasks into chunks under 50 ms</td>
+          </tr>
+          <tr>
+            <td><strong>Processing Duration</strong></td>
+            <td>Heavy synchronous state filtering, regex loops, or synchronous DOM writes inside handlers</td>
+            <td>Yield to the main thread before secondary work and trim redundant event listeners</td>
+          </tr>
+          <tr>
+            <td><strong>Presentation Delay</strong></td>
+            <td>Deep DOM trees exceeding 1,500 nodes triggering costly style recalculation and layout reflow</td>
+            <td>Virtualise long lists, use content-visibility, and avoid forced synchronous layout reads</td>
+          </tr>
+        </tbody>
+      </table>
+      <h2>2. Capturing Real Field Telemetry With Event Timing</h2>
+      <p>Synthetic lab profiles highlight obvious bottlenecks, yet real user interactions happen in unpredictable sequences while background tabs, third-party embeds, and fluctuating 4G connections compete for CPU cycles. Instrumenting real-user monitoring around the browser <a href="https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming" rel="noopener noreferrer">PerformanceEventTiming interface on MDN</a> lets teams log the exact interaction target selector, <code>processingStart</code> offset, and total duration tied to an <code>interactionId</code>.</p>
+      <p>Following the underlying <a href="https://www.w3.org/TR/event-timing/" rel="noopener noreferrer">W3C Event Timing specification</a> ensures consistent grouping of pointerdown, pointerup, and click sub-events into one user-perceived interaction. Grouping telemetry by device memory class and viewport width immediately separates desktop noise from mid-range APAC handset spikes.</p>
+      <h2>3. Four-Step Field Triage Protocol Before Refactoring</h2>
+      <ol>
+        <li><strong>Isolate the slowest UI control first:</strong> Rank field events by p75 duration and target selector; in practice, three controls such as search autosuggest, navigation drawers, and accordion filters usually cause over half of poor INP samples.</li>
+        <li><strong>Reproduce under 4x CPU throttling:</strong> Record a DevTools performance trace while toggling the flagged element repeatedly, checking whether the delay sits before the callback starts or during style recalculation after it finishes.</li>
+        <li><strong>Paint visual feedback immediately:</strong> Update the pressed state or lightweight spinner synchronously, then yield before running expensive analytics payloads or secondary list sorting.</li>
+        <li><strong>Audit layout thrashing on resize and scroll:</strong> Eliminate patterns that interleave <code>getBoundingClientRect()</code> reads with class mutations inside the same tap handler.</li>
+      </ol>
+      <h2>4. Keeping Regression Budgets Honest Across Releases</h2>
+      <p>A fast initial launch quickly degrades once seasonal scripts, tag managers, and oversized DOM drawers accumulate across sprints. Pairing automated trace checks on a physical mid-range Android test phone with weekly p75 INP alerts by template keeps responsiveness measurable in production. When every tap acknowledges the user within 200 milliseconds even on modest hardware, mobile interfaces feel calm, dependable, and effortless to navigate.</p>
+      <section class="author-box">
+        <p><strong>Editorial Note:</strong> Written by <strong>Alex Reed</strong> in Sydney, Australia as an independent front-end performance and mobile UX field note. All thresholds and API references reflect public web standards documentation. Return to the <a href="/">Field Notes home page</a>.</p>
+      </section>
+    </article>
+  </main>
+  <footer class="page-foot">
+    <span>Published by Alex Reed (Sydney, AU)</span>
+    <span><a href="/">Back to Index</a> | 2026-12-25</span>
+  </footer>
+</body>
+</html>
