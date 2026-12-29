@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Browser Rendering, Lobby Ergonomics, and Operator Transparency | Alex Reed</title>
+  <meta name="description" content="Australian field protocol testing portrait lobby ergonomics, Cumulative Layout Shift budgets, and plain-language operator disclosures on mobile browsers.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Alex Reed">
+  <link rel="canonical" href="https://alexreed-dev907.github.io/articles/mobile-lobby-ergonomics-operator-transparency-australia.html">
+  <style>
+    :root { --bg-paper: #f7f8fa; --bg-card: #ffffff; --ink-main: #1b2430; --ink-muted: #526072; --accent-navy: #1d3557; --accent-teal: #2a6f7f; --border-soft: #dce2ea; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg-paper); color: var(--ink-main); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.68; font-size: 16px; }
+    header.site-bar { background: var(--bg-card); border-bottom: 2px solid var(--accent-navy); padding: 1rem 1.25rem; }
+    .bar-inner { max-width: 820px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+    .brand-title { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; font-weight: 700; color: var(--accent-navy); text-decoration: none; }
+    .back-link { color: var(--accent-teal); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    main.notebook { max-width: 820px; margin: 2.25rem auto; padding: 0 1.25rem; }
+    article.entry { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 6px; padding: 2rem; }
+    .meta-strip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; color: var(--accent-teal); margin-bottom: 0.75rem; }
+    h1 { margin: 0 0 1rem; font-size: 1.9rem; line-height: 1.25; color: var(--accent-navy); }
+    h2 { margin: 1.9rem 0 0.75rem; font-size: 1.3rem; color: var(--accent-navy); border-bottom: 1px solid var(--border-soft); padding-bottom: 0.35rem; }
+    p { margin: 0 0 1rem; }
+    .lead-summary { background: #eef4f7; border-left: 4px solid var(--accent-teal); padding: 1rem 1.2rem; margin: 1.25rem 0 1.5rem; font-size: 0.96rem; }
+    table.budget-table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.92rem; }
+    table.budget-table th, table.budget-table td { border: 1px solid var(--border-soft); padding: 0.65rem 0.75rem; text-align: left; vertical-align: top; }
+    table.budget-table th { background: #f0f4f8; color: var(--accent-navy); }
+    .author-box { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px dashed var(--border-soft); font-size: 0.92rem; color: var(--ink-muted); }
+    footer.page-foot { max-width: 820px; margin: 1.5rem auto 2.5rem; padding: 0 1.25rem; font-size: 0.85rem; color: var(--ink-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+    a { color: var(--accent-teal); }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Mobile Browser Rendering, Lobby Ergonomics, and Operator Transparency in Australia",
+    "description": "Australian field protocol testing portrait lobby ergonomics, Cumulative Layout Shift budgets, and plain-language operator disclosures on mobile browsers.",
+    "inLanguage": "en-AU",
+    "datePublished": "2026-12-29",
+    "dateModified": "2026-12-29",
+    "author": {
+      "@type": "Person",
+      "name": "Alex Reed",
+      "jobTitle": "Independent Digital Entertainment & Mobile UX Analyst",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Sydney, Australia"
+      }
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-bar">
+    <div class="bar-inner">
+      <a class="brand-title" href="/">[MOBILE_UX_FIELDNOTES]</a>
+      <a class="back-link" href="/">Return to Field Notes Home</a>
+    </div>
+  </header>
+  <main class="notebook">
+    <article class="entry">
+      <div class="meta-strip">FIELD NOTE #04 | SYDNEY, AU | 2026-12-29 | LOBBY ERGONOMICS &amp; TRANSPARENCY</div>
+      <h1>Mobile Browser Rendering, Lobby Ergonomics, and Operator Transparency in Australia</h1>
+      <div class="lead-summary">
+        <strong>Field Verdict:</strong> On a 390-pixel Australian smartphone viewport, reliable interactive lobbies pass three concrete checks simultaneously: Cumulative Layout Shift under 0.10 during filter changes, thumb-zone controls at least 44 by 44 CSS pixels, and crawlable plain-English operator disclosures reachable in one tap from the main header or footer.
+      </div>
+      <p>Browser-based interactive catalogues serving readers in Sydney, Melbourne, and Brisbane rarely fail because a desktop server is offline. They break in day-to-day mobile use when sticky banners crowd the viewport, deferred fonts push HTML5 pokies category filters downward mid-tap, or corporate governance records and PayID payment notices are buried inside PDF downloads that stall over congested 4G connections. Testing rendering stability alongside operator transparency treats usability and consumer clarity as one unified front-end specification.</p>
+      <h2>1. Step-by-Step Mobile Rendering Protocol for Portrait Lobbies</h2>
+      <p>Before evaluating visual polish, every lobby audit in my notebook runs against a fixed six-minute protocol on a mid-range Android handset and an iPhone SE over throttled mobile data. Performance boundaries published in the <a href="https://web.dev/articles/cls" rel="noopener noreferrer">web.dev Cumulative Layout Shift (CLS) documentation</a> set 0.10 as the upper threshold for a visually stable load. Reaching that ceiling on catalogue grids requires reserving explicit card dimensions before artwork arrives and avoiding dynamic promo ribbons injected above the primary filter bar.</p>
+      <ol>
+        <li><strong>Cold first-paint inspection:</strong> Load the landing directory with an empty cache and confirm that the main heading, navigation bar, and first row of category pills settle within two seconds without jumping vertically.</li>
+        <li><strong>Filter and search stress pass:</strong> Switch between three category tabs in rapid succession while scrolling to verify that the browser does not freeze touch momentum or reset scroll position unexpectedly.</li>
+        <li><strong>Font and contrast fallback check:</strong> Simulate a slow 3G link to confirm system fallback fonts preserve line height and readable contrast ratios before custom web fonts finish downloading.</li>
+        <li><strong>One-tap governance audit:</strong> Tap directly from the lobby into the operator attribution, licensing, and responsible-use sections to confirm those pages render as lightweight static HTML rather than modal overlays that trap mobile back buttons.</li>
+      </ol>
+      <table class="budget-table">
+        <thead>
+          <tr>
+            <th>Audit Layer</th>
+            <th>Pass Threshold</th>
+            <th>Common Mobile Failure Pattern</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Visual Stability (CLS)</td>
+            <td>At or below 0.10 across load and filter swap</td>
+            <td>Unreserved thumbnail boxes shifting category tabs below the thumb</td>
+          </tr>
+          <tr>
+            <td>Touch Ergonomics</td>
+            <td>44 x 44 CSS px minimum target with 8 px spacing</td>
+            <td>Dense horizontal filter chips triggering adjacent taps</td>
+          </tr>
+          <tr>
+            <td>Typography &amp; Contrast</td>
+            <td>4.5:1 text contrast; 16 px body copy floor</td>
+            <td>Grey 11 px disclosure footnotes unreadable in outdoor daylight</td>
+          </tr>
+          <tr>
+            <td>Disclosure Reachability</td>
+            <td>Static HTML reachable in one or two taps</td>
+            <td>Licensing records hidden behind account walls or broken iframes</td>
+          </tr>
+        </tbody>
+      </table>
+      <h2>2. Thumb-Zone Ergonomics and Accessible Navigation</h2>
+      <p>Most Australian mobile browsing happens one-handed on public transport or between errands, which makes upper-corner navigation menus awkward to reach repeatedly. Placing primary pokies catalogue filters and cashier shortcuts inside a horizontally scrollable strip with clear edge padding and keeping interactive target sizing aligned with <a href="https://www.w3.org/WAI/standards-guidelines/wcag/" rel="noopener noreferrer">W3C Web Content Accessibility Guidelines (WCAG)</a> measurably cuts mis-taps on compact screens.</p>
+      <p>Equally decisive is restraint around persistent overlays. When a site stacks a cookie notice, a floating support bubble, and a sticky bottom shortcut tray simultaneously, the remaining vertical reading window shrinks to less than half the screen. Keeping only one slim header bar while letting utility links sit cleanly at the bottom of the document preserves reading comfort across both portrait and landscape orientations.</p>
+      <h2>3. Evaluating Plain-Language Operator Transparency in HTML</h2>
+      <p>Front-end discipline is only half of a trustworthy browser portal. Australian visitors inspecting regional or offshore digital entertainment services also expect plain-English corporate attribution that can be verified directly in standard HTML without creating an account first. Clear pages name the legal operating company, state the corporate registry number, specify the exact regulatory authority and permit category, and print a full street address rather than a vague regional label.</p>
+      <p>Reviewing public game-catalogue architectures illustrates how lightweight layout choices and explicit governance notes reinforce one another. In the mobile lobby and game-library documentation for <a href="https://yokikanagames.com/">Yokikana Casino</a>, HTML5 pokies groupings, studio browsing controls, and cashier references covering Australian PayID (NPP) bank rails sit alongside visible operator attribution rendered in plain text. Examining Yokikana Casino through this field protocol shows that published corporate disclosures identify Aokiri Interactive Philippines, Inc., operating within Aokiri Entertainment Group under Philippine SEC registration 2026090084271-09, with registered offices at Unit 1806, 18th Floor, 6750 Ayala Avenue, Barangay San Lorenzo, Makati City, Metro Manila, Philippines. Its gaming permit is listed as Electronic Casino Games (eCasino) licence 26-0847 under the regulatory framework of the <a href="https://www.pagcor.ph/" rel="noopener noreferrer">Philippine Amusement and Gaming Corporation (PAGCOR)</a>.</p>
+      <h2>4. Pre-Release Sign-Off for Australian Mobile Portals</h2>
+      <p>Teams maintaining browser catalogues for APAC audiences can catch nearly all ergonomic regressions before deployment by pairing automated Lighthouse sweeps with manual phone checks. Confirm that every external regulatory reference opens cleanly without breaking the back stack, verify that dark or tinted disclosure strips still meet 4.5:1 contrast in bright sunlight, and test that legal and responsible-play pages load with zero JavaScript dependencies so readers on restrictive mobile networks can always inspect operator credentials cleanly.</p>
+      <p>Consistent lobby ergonomics and unambiguous corporate records share the same underlying principle: respect the visitor's screen, bandwidth, and right to verify who runs the service before interacting further.</p>
+      <section class="author-box">
+        <p><strong>18+ Informational Notice:</strong> Prepared by <strong>Alex Reed</strong> in Sydney, Australia strictly as a mobile web rendering, lobby ergonomics, and governance-transparency field note. This technical review is non-promotional and carries no wagering recommendation. Australian readers seeking free, confidential support can call the National Gambling Helpline on 1800 858 858 or contact Gambling Help Online. Return to the <a href="/">Field Notes home page</a>.</p>
+      </section>
+    </article>
+  </main>
+  <footer class="page-foot">
+    <span>Published by Alex Reed (Sydney, AU)</span>
+    <span><a href="/">Back to Index</a> | 2026-12-29</span>
+  </footer>
+</body>
+</html>
